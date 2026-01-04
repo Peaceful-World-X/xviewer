@@ -1,0 +1,13 @@
+.qtcreator
+.idea
+.vscode
+*.user
+*.log
+*.spec
+__pycache__
+
+
+bin
+data
+dist
+build
