@@ -40,7 +40,7 @@ protected:
 	virtual void leaveEvent (QEvent *) Q_DECL_OVERRIDE;
 
     //QSize sizeHint() const{ return QSize(128, 242);}
-    QSize sizeHint() const{ return QSize(600, 400);}
+    QSize sizeHint() const{ return QSize(600, 480);}
 
 private slots:
 	void setDirection(FloatingFeature D);
@@ -86,7 +86,7 @@ public:
 public slots:
     void setFloatWin(Conv_PARA *para, int nChannal);
     void WritePara(int index);
-    void onDoubleClicked(const QModelIndex &index);    
+    void onDoubleClicked(const QModelIndex &index);
     void RoleChange();
 signals:
     void SetParaValue(Conv_PARA *vpara,QString sValue);

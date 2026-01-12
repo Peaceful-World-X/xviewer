@@ -90,7 +90,6 @@ SOURCES += main.cpp\
     waveplot.cpp \
     qcplot.cpp \
     dlg_syspara.cpp \
-    wmic.cpp \
     cheventcfg.cpp \
     dlglogin.cpp \
     dlgmanuser.cpp \
@@ -145,7 +144,6 @@ HEADERS  += mainwidget.h \
     waveplot.h \
     qcplot.h \
     dlg_syspara.h \
-    wmic.h \
     cheventcfg.h \
     globalpara.h \
     dlglogin.h \
@@ -171,7 +169,6 @@ FORMS    += mainwidget.ui \
     dlg_write.ui \
     dlg_writedi.ui \
     dlg_plot.ui \
-    floatingwin1.ui \
     floatingwin.ui \
     wavefaultplot.ui \
     chconfig.ui \

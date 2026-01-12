@@ -18,7 +18,7 @@
 
 
 QString g_sVision   ="V023.1123.A02";
-QString g_sAppname  = "Xviewer";
+QString g_sAppname  = "变流器单机开发工具";
 QString g_sProtocol = "000.000.000";
 QString g_sCompany  = "@ 2018-2024 xxxx科技有限公司";
 ROLES g_role;
@@ -409,7 +409,7 @@ void LoadSysPara()
         key = settings.value(QString("Opra/ch/NetID_%1").arg(i),"").toString();
         Val = settings.value(QString("Opra/ch/Value_%1").arg(i),"").toString();
         sType = settings.value(QString("Opra/ch/sType_%1").arg(i),"").toString();
-        para = GetMap_ConvPara(key);        
+        para = GetMap_ConvPara(key);
         Conv_Para_Sys* opera  = new Conv_Para_Sys();
         opera->pPara = para;
         opera->sTag = key;
@@ -1125,7 +1125,7 @@ void MainWidget::UpdateWinRole(int nRole)
    n1 = 1;     ///参数监控
    title_widget->HideWin(n1,role.function[n1]);
    n1 = 2;     ///系统调试
-   title_widget->HideWin(n1,role.function[n1]);
+   title_widget->HideWin(n1,0);  // 隐藏系统调试
    n1 = 3;     ///事件记录
    title_widget->HideWin(n1,role.function[n1]);
    n1 = 4;     ///示波器
@@ -1149,14 +1149,14 @@ MainWidget::MainWidget(QWidget *parent) :
 {
     ui->setupUi(this);
     this->setWindowIcon(QIcon(":/img/Ltd1"));
-    this->setWindowTitle(g_sAppname+"  "+g_sVision);
+    this->setWindowTitle(g_sAppname);
     g_sysWind = this;
     g_sysuser = new USER_PARA();
     g_sysuser->init();
     MakeDefaultDir();
 
     loadRole();
-    LoadConvx();    
+    LoadConvx();
     CreateParaMap();
     LoadSysPara();
     //默认参数
@@ -1190,12 +1190,12 @@ MainWidget::~MainWidget()
 void MainWidget::UpdateWinTitile(QString title,int nPage)
 {
     TitlieList[nPage] = title;
-    this->setWindowTitle(g_sAppname+"  "+g_sVision + "   "+TitlieList[nPage]);
+    this->setWindowTitle(g_sAppname);
 }
 
 void MainWidget::DisplayMainTitile(int nPage)
 {
-    this->setWindowTitle(g_sAppname+"  "+g_sVision + "   "+TitlieList[nPage]);
+    this->setWindowTitle(g_sAppname);
 }
 
 void MainWidget::WinSkin()
@@ -1700,11 +1700,11 @@ void MainWidget::turnPage(int current_page)
     {
         statked_widget->setCurrentWidget(para_widget);
     }
-    else  if(current_page == 2)
-    {
-        statked_widget->setCurrentWidget(sysdebug);
-        sysdebug->DisPlayPage(0);
-    }
+    //else  if(current_page == 2)  // 系统调试已隐藏
+    //{
+    //    statked_widget->setCurrentWidget(sysdebug);
+    //    sysdebug->DisPlayPage(0);
+    //}
     else if(current_page == 3)
     {
         statked_widget->setCurrentWidget(sysevent);
@@ -1726,7 +1726,7 @@ void MainWidget::turnPage(int current_page)
             statked_widget->setCurrentWidget(socket_widget);
 
         emit showCommunixWin();
-    }    
+    }
     else if(current_page == 7)
     {
         FloatWg->setWindowPos1();
@@ -1888,7 +1888,7 @@ void MainWidget::InitStatusBar()
     m_sBar->addWidget(lb,0);
 
     lb = new QLabel("当前用户",this);
-    lb->setMinimumWidth(80);    
+    lb->setMinimumWidth(80);
     lb->setAlignment(Qt::AlignCenter);
     m_sBar->addWidget(lb,0);
 
@@ -1911,7 +1911,7 @@ void MainWidget::InitStatusBar()
     m_sBar->addWidget(m_ComunixState,0);
 
     lb = new QLabel("运行状态",this);
-    lb->setMinimumWidth(80);    
+    lb->setMinimumWidth(80);
     lb->setAlignment(Qt::AlignCenter);
     m_sBar->addWidget(lb,0);
 
