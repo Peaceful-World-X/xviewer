@@ -133,7 +133,7 @@
             <item>
              <widget class="QRadioButton" name="rButton_V2">
               <property name="text">
-               <string>整形</string>
+               <string>整型</string>
               </property>
              </widget>
             </item>
@@ -1075,12 +1075,22 @@
               </property>
               <item>
                <property name="text">
-                <string>16位有符号</string>
+                <string>浮点型</string>
                </property>
               </item>
               <item>
                <property name="text">
-                <string>16位无符号</string>
+                <string>开关量</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>整型-16位无符号</string>
+               </property>
+              </item>
+              <item>
+               <property name="text">
+                <string>整型-16位有符号</string>
                </property>
               </item>
              </widget>

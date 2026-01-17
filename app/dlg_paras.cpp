@@ -172,8 +172,6 @@ void Dlg_paras::initConv3(int index)
     ui->lEdit_reg->setText(para->nReg);
     ui->cmBox_authon->setCurrentIndex(para->sArea.toInt());
 
-    ui->cmBox_datatype->setCurrentIndex(para->VType.toInt());
-
     switch ( para->WRState.toInt()) {
     case 0:
         ui->rButton_read->setChecked(true);

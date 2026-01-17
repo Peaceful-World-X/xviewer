@@ -10,6 +10,10 @@
 #include <QTableWidgetItem>
 #include <QDebug>
 #include <QScreen>
+#include <QFile>
+#include <QTextStream>
+#include <QTextCodec>
+#include <QMap>
 #include "globalpara.h"
 #include "login_dialog.h"
 #include "mydefin.h"
@@ -86,6 +90,8 @@ QString GetExportPath();
 void LoadConvx();
 void LoadConvx2(SYS_CONVX* convx);
 void LoadConvx3(CONVX *convx,Mysql_Util* mu);
+bool LoadConvx3FromCSV(CONVX *convx, const QString& csvFilePath, const QString& convType);
+QMap<QString, QList<QStringList>> LoadParaListCSV(const QString& csvFilePath, const QString& convType);
 void RoleConvxPermit(CONVX *convx);
 void CreateParaMap();
 Conv_PARA* GetMap_ConvPara(QString key);
@@ -915,26 +921,287 @@ bool ParseValue1(Conv_PARA *vpara,double& fv,int& nv,shht sht)
 void LoadConvx2(SYS_CONVX *convx)
 {
     convx->ConvX.clear();
-    Mysql_Util* mu = new Mysql_Util();
-    QString sql = "select NetNo,NetName,Net from NetG where Net = '"+convx->abbreviation+"'  order by NetNo ";
-    QList<QStringList> list = mu->query_sql(sql);
-    for (int i = 0; i < list.size(); ++i)
+
+    // 尝试从CSV文件加载
+    QString csvFilePath = GetAppPath() + "/参数列表.CSV";
+    QFile csvFile(csvFilePath);
+    bool csvLoadSuccess = false;
+
+    if (csvFile.exists())
     {
-        CONVX* pconx = new CONVX();
-        QStringList node = list.at(i);
-        QString id =  node.at(0);
-        QString name =  node.at(1);
-        pconx->id = id.toInt();
-        pconx->name = name;
-        pconx->abbreviation = convx->abbreviation;
-        pconx->treenode = nullptr;
-        pconx->parentnode = nullptr;
-        convx->ConvX.push_back(pconx);
-        LoadConvx3(pconx,mu);
-        RoleConvxPermit(pconx);
+        // 从CSV加载参数组列表（只加载当前CONV类型的参数）
+        QString convType = "CONV." + convx->abbreviation;  // 例如：CONV.A, CONV.B, CONV.C
+        QMap<QString, QList<QStringList>> paraGroupMap = LoadParaListCSV(csvFilePath, convType);
+
+        if (!paraGroupMap.isEmpty())
+        {
+            // 为每个参数组创建CONVX对象
+            int groupId = 1;
+            QMap<QString, QList<QStringList>>::iterator it;
+            for (it = paraGroupMap.begin(); it != paraGroupMap.end(); ++it)
+            {
+                CONVX* pconx = new CONVX();
+                pconx->id = groupId++;
+                pconx->name = it.key();
+                pconx->abbreviation = convx->abbreviation;
+                pconx->treenode = nullptr;
+                pconx->parentnode = nullptr;
+                convx->ConvX.push_back(pconx);
+
+                // 从CSV加载参数（传递CONV类型过滤）
+                if (LoadConvx3FromCSV(pconx, csvFilePath, convType))
+                {
+                    csvLoadSuccess = true;
+                }
+
+                RoleConvxPermit(pconx);
+            }
+        }
     }
-    delete mu;
-    mu = nullptr;
+
+    // 如果CSV加载失败，使用数据库方式
+    if (!csvLoadSuccess || convx->ConvX.isEmpty())
+    {
+        qDebug() << "CSV加载失败，使用数据库加载方式...";
+        convx->ConvX.clear();
+
+        Mysql_Util* mu = new Mysql_Util();
+        QString sql = "select NetNo,NetName,Net from NetG where Net = '"+convx->abbreviation+"'  order by NetNo ";
+        QList<QStringList> list = mu->query_sql(sql);
+        for (int i = 0; i < list.size(); ++i)
+        {
+            CONVX* pconx = new CONVX();
+            QStringList node = list.at(i);
+            QString id =  node.at(0);
+            QString name =  node.at(1);
+            pconx->id = id.toInt();
+            pconx->name = name;
+            pconx->abbreviation = convx->abbreviation;
+            pconx->treenode = nullptr;
+            pconx->parentnode = nullptr;
+            convx->ConvX.push_back(pconx);
+            LoadConvx3(pconx,mu);
+            RoleConvxPermit(pconx);
+        }
+        delete mu;
+        mu = nullptr;
+    }
+}
+
+// 从CSV文件加载参数组映射
+QMap<QString, QList<QStringList>> LoadParaListCSV(const QString& csvFilePath, const QString& convType)
+{
+    QMap<QString, QList<QStringList>> paraGroupMap;
+    QFile file(csvFilePath);
+
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        qDebug() << "无法打开CSV文件:" << csvFilePath;
+        return paraGroupMap;
+    }
+
+    QTextStream in(&file);
+    in.setCodec("UTF-8"); // 支持中文
+
+    // 跳过标题行
+    if (!in.atEnd())
+    {
+        QString header = in.readLine();
+        qDebug() << "CSV标题行:" << header;
+    }
+
+    qDebug() << "正在加载CONV类型:" << convType;
+
+    // 读取数据行
+    while (!in.atEnd())
+    {
+        QString line = in.readLine().trimmed();
+        if (line.isEmpty())
+            continue;
+
+        QStringList fields = line.split(',');
+        // 支持8列格式：序号,参数组类型,参数组名,参数名称,小数位,数据类型,单位,描述
+        if (fields.size() >= 8)
+        {
+            QString fileConvType = fields[1].trimmed();  // 第2列：参数组类型 (CONV.A/B/C)
+            QString groupName = fields[2].trimmed();      // 第3列：参数组名
+
+            // 只加载匹配当前CONV类型的参数
+            if (fileConvType == convType)
+            {
+                paraGroupMap[groupName].append(fields);
+            }
+        }
+        // 兼容旧的7列格式：序号,参数组名,参数名称,小数位,数据类型,单位,描述
+        else if (fields.size() >= 7)
+        {
+            QString groupName = fields[1].trimmed(); // 第2列：参数组名
+            paraGroupMap[groupName].append(fields);
+        }
+    }
+
+    file.close();
+    qDebug() << "从CSV加载了" << paraGroupMap.size() << "个参数组";
+    return paraGroupMap;
+}
+
+// 从CSV文件加载参数到CONVX对象
+bool LoadConvx3FromCSV(CONVX *convx, const QString& csvFilePath, const QString& convType)
+{
+    if (!convx)
+        return false;
+
+    convx->listPara.clear();
+    QFile file(csvFilePath);
+
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+    {
+        qDebug() << "无法打开CSV文件:" << csvFilePath;
+        return false;
+    }
+
+    QTextStream in(&file);
+    in.setCodec("UTF-8");
+
+    // 跳过标题行
+    if (!in.atEnd())
+        in.readLine();
+
+    int paraIndex = 0;
+
+    qDebug() << "正在为 [" << convx->name << "] 加载参数，CONV类型:" << convType;
+
+    // 读取数据行
+    while (!in.atEnd())
+    {
+        QString line = in.readLine().trimmed();
+        if (line.isEmpty())
+            continue;
+
+        QStringList fields = line.split(',');
+
+        // 判断是8列还是7列格式
+        bool is8Column = (fields.size() >= 8);
+        int minColumns = is8Column ? 8 : 7;
+
+        if (fields.size() < minColumns)
+            continue;
+
+        // 根据列数获取对应字段
+        QString groupType = is8Column ? fields[1].trimmed() : "";  // 参数组类型 (CONV.A/B/C)
+        QString groupName = is8Column ? fields[2].trimmed() : fields[1].trimmed(); // 参数组名
+
+        // 8列格式需要检查CONV类型是否匹配
+        if (is8Column && groupType != convType)
+            continue;
+
+        // 只加载属于当前convx的参数
+        if (groupName != convx->name)
+            continue;
+
+        Conv_PARA* para = new Conv_PARA();
+
+        // 解析CSV字段
+        // 8列格式：序号,参数组类型,参数组名,参数名称,小数位,数据类型,单位,描述
+        // 7列格式：序号,参数组名,参数名称,小数位,数据类型,单位,描述
+        int nameIdx = is8Column ? 3 : 2;
+        int bitIdx = is8Column ? 4 : 3;
+        int typeIdx = is8Column ? 5 : 4;
+        int unitIdx = is8Column ? 6 : 5;
+        int descIdx = is8Column ? 7 : 6;
+
+        para->No = QString::number(paraIndex++);
+        para->VName = fields[nameIdx].trimmed();      // 参数名称
+        para->Bit = fields[bitIdx].trimmed();          // 小数位
+
+        // 数据类型映射:
+        // VType: 0=开关量, 1=整型, 2=浮点型 (用于界面上方的单选按钮)
+        // RType: 0=浮点型, 1=开关量, 2=整型-16位无符号, 3=整型-16位有符号 (用于下方的通讯参数ComboBox)
+        QString dataType = fields[typeIdx].trimmed();
+
+        if (dataType == "浮点型")
+        {
+            para->VType = "2";  // 浮点型
+            para->RType = "0";  // ComboBox索引0: 浮点型
+        }
+        else if (dataType == "开关量")
+        {
+            para->VType = "0";  // 开关量
+            para->RType = "1";  // ComboBox索引1: 开关量
+        }
+        else if (dataType == "整型-16位无符号")
+        {
+            para->VType = "1";  // 整型
+            para->RType = "2";  // ComboBox索引2: 整型-16位无符号
+        }
+        else if (dataType == "整型-16位有符号")
+        {
+            para->VType = "1";  // 整型
+            para->RType = "3";  // ComboBox索引3: 整型-16位有符号
+        }
+        else if (dataType == "整型")  // 兼容旧格式
+        {
+            para->VType = "1";  // 整型
+            para->RType = "2";  // 默认使用16位无符号
+        }
+        else
+        {
+            para->VType = "1";  // 默认整型
+            para->RType = "2";  // 默认16位无符号
+        }
+
+        para->Unit = fields[unitIdx].trimmed();       // 单位
+        para->Desc = fields[descIdx].trimmed();       // 描述
+
+        // 设置默认值
+        para->NetID = QString::number(convx->id);
+        para->Net = convx->abbreviation;
+        para->VTState = "0";
+        para->LCUP = "100";
+        para->LCDW = "0";
+        para->LSUP = "65535";
+        para->LSDW = "0";
+        para->WRState = "0";  // 默认只读
+        para->nReg = "0";
+        para->nCMD = "3";
+        para->RType = "0";
+        para->sArea = "0";     // 默认区域A
+        para->nArea = 0;
+        para->xMin = "0";
+        para->xMax = "65535";
+
+        // 清空所有Desc字段
+        para->Desc1 = "";
+        para->Desc2 = "";
+        para->Desc3 = "";
+        para->Desc4 = "";
+        para->Desc5 = "";
+        para->Desc6 = "";
+        para->Desc7 = "";
+        para->Desc8 = "";
+        para->Desc9 = "";
+        para->Desc10 = "";
+        para->Desc11 = "";
+        para->Desc12 = "";
+        para->Desc13 = "";
+        para->Desc14 = "";
+        para->Desc15 = "";
+        para->Desc16 = "";
+
+        for (int i = 0; i < 16; i++)
+            para->xDesc[i] = "";
+
+        para->sUUID = para->Net + QString().sprintf("-%02d:%02d", para->NetID.toInt(), para->No.toInt());
+        para->sDefaultValue = "--";
+        para->sValue = "--";
+        para->sValueWt = "--";
+
+        convx->listPara.push_back(para);
+    }
+
+    file.close();
+    qDebug() << "从CSV为组[" << convx->name << "]加载了" << convx->listPara.count() << "个参数";
+    return convx->listPara.count() > 0;
 }
 
 void RoleConvxPermit(CONVX *convx)
