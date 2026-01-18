@@ -691,6 +691,8 @@ void WavePlot::mousePress(QMouseEvent* e)
     QCustomPlot *plot = qobject_cast<QCustomPlot *>(sender());
     if(plot == customplot)
     {
+        //确保后续滚轮事件能获取到当前的按键修饰符
+        customplot->setFocus(Qt::MouseFocusReason);
         m_istracemove[0] = false;
         m_istracemove[1] = false;
         m_istracemove[2] = false;
@@ -934,10 +936,14 @@ void WavePlot::mouseWheel(QWheelEvent *event)
     double y0 = y2-y1;
     y0 /= nStep;
 
+    //直接读取当前事件的按键修饰符，避免依赖焦点导致的 Shift/Ctrl 状态丢失
+    const Qt::KeyboardModifiers mods = event->modifiers();
+    const bool ctrlHeld  = mods.testFlag(Qt::ControlModifier) || ctrl_key == KEY_STATE_Press;
+    const bool shiftHeld = mods.testFlag(Qt::ShiftModifier)   || shift_key == KEY_STATE_Press;
 
     if(numDegrees > 0) //向上滚动
     {
-        if(ctrl_key == KEY_STATE_Press)
+        if(ctrlHeld)
         {
             /*
             x1 += x0;
@@ -962,7 +968,7 @@ void WavePlot::mouseWheel(QWheelEvent *event)
 
             //customplot->replot(QCustomPlot::rpQueuedReplot);
         }
-        else if( shift_key == KEY_STATE_Press)
+        else if( shiftHeld)
         {
             y1 += y0;
             y2 -= y0;
@@ -980,7 +986,7 @@ void WavePlot::mouseWheel(QWheelEvent *event)
     }
     else if(numDegrees < 0){ //向下滚动
 
-        if(ctrl_key == KEY_STATE_Press)
+        if(ctrlHeld)
         {
             //x1 -= x0;
             //x2 += x0;
@@ -1002,7 +1008,7 @@ void WavePlot::mouseWheel(QWheelEvent *event)
             customplot->xAxis->setRange(x1,x2);
 
         }
-        else if( shift_key == KEY_STATE_Press)
+        else if( shiftHeld)
         {
             y1 -= y0;
             y2 += y0;
