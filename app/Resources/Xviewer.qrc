@@ -227,16 +227,6 @@
         <file>ico/led_yellow.ico</file>
     </qresource>
     <qresource prefix="/">
-        <file>000/common.cpp</file>
-        <file>000/common.h</file>
-        <file>000/main_menu.cpp</file>
-        <file>000/main_menu.h</file>
-        <file>000/push_button.cpp</file>
-        <file>000/push_button.h</file>
-        <file>000/title_widget.cpp</file>
-        <file>000/title_widget.h</file>
-        <file>000/tool_button.cpp</file>
-        <file>000/tool_button.h</file>
         <file>img/Ltd.ico</file>
         <file>img/rm.png</file>
         <file>img/write.png</file>

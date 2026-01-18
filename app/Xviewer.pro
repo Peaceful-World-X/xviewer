@@ -16,7 +16,7 @@ greaterThan(QT_MAJOR_VERSION, 4): QT += widgets
 TARGET = Xviewer
 TEMPLATE = app
 
-RC_ICONS += codeapp.ico
+RC_ICONS += ico.ico
 # RC_ICONS += device.ico
 
 # The following define makes your compiler emit warnings if you use

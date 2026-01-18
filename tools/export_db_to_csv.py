@@ -227,7 +227,7 @@ def main():
         print("\n[成功] 导出成功！")
 
         # 移动文件到目标目录
-        target_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'src', 'build', 'Xview_bin')
+        target_dir = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'app', 'build', 'Xview_bin')
         if not os.path.exists(target_dir):
             os.makedirs(target_dir)
             print(f"\n[创建] 创建目标目录: {target_dir}")
