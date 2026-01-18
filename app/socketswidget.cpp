@@ -95,6 +95,7 @@ void SocketsWidget::connected()
    appendLog("已连接主机");
    emit sin_Operate("系统","","本机", "通讯状态","成功连接.",QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),0);
    emit signs_tcpinfo("已连接主机");
+   m_bconnected = true;
 
 }
 
@@ -103,6 +104,15 @@ void SocketsWidget::disconnected()
    appendLog("断开主机");   
    emit sin_Operate("系统","","本机", "通讯状态","断开连接.",QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),0);
    emit signs_tcpinfo("断开主机");
+   m_bconnected = false;
+   ui->pushConnect->setText("连接");
+   ui->cmbIp->lineEdit()->setEnabled(true);
+   ui->txtPort->setEnabled(true);
+   tm.stop();
+   ui->timeBut->setEnabled(false);
+   ui->lEdit_cmd->setEnabled(true);
+   ui->timeBut->setText("启动定时");
+   tmAutoConnect.start(5000);
 }
 
 void SocketsWidget::showCommunixWin()
@@ -176,6 +186,11 @@ void SocketsWidget::TcpConnect()
     qDebug() << "点击连接：" ;
     if ("连接" == this->ui->pushConnect->text())
     {
+        //若已有实例，先确保断开旧连接
+        if (tcps)
+        {
+            emit discon();
+        }
         QString ipAdd( ui->cmbIp->lineEdit()->text()), portd(this->ui->txtPort->text());
         if (ipAdd.isEmpty() || portd.isEmpty())
         {
@@ -253,6 +268,7 @@ void SocketsWidget::TcpConnect()
         this->ui->timeBut->setText("启动定时");
 
         m_bconnected = false;
+        tmAutoConnect.start(5000);
 
     }
 

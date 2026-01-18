@@ -91,47 +91,52 @@ TTianSockets::TTianSockets(QObject *parent) : QObject(parent)
     }
     */
 
-    QThread * th;
-    th = new QThread(this);
-    th->start();
-    TcpSocket * tmp = new TcpSocket;
+    m_thread = new QThread(this);
+    m_thread->start();
+    m_socket = new TcpSocket;
     //tcp 连接
-     connect(tmp,&TcpSocket::connected,this,&TTianSockets::slot_connected);
+     connect(m_socket,&TcpSocket::connected,this,&TTianSockets::slot_connected);
     //tcp 断开
-    connect(tmp,&TcpSocket::disconnected,this,&TTianSockets::slot_disconnected);
-    //连接断开2
-    connect(this,&TTianSockets::disconnectsoc,tmp,&TcpSocket::disconnectFromHost);
+    connect(m_socket,&TcpSocket::disconnected,this,&TTianSockets::slot_disconnected);
+    //连接断开2（强制断开 + abort，避免残留状态）
+    connect(this,&TTianSockets::disconnectsoc,this,[&](){
+        if(m_socket)
+        {
+            m_socket->abort();
+            m_socket->disconnectFromHost();
+        }
+    });
     //返回信息
-    connect(tmp,&TcpSocket::senterro,this,&TTianSockets::senterro);
+    connect(m_socket,&TcpSocket::senterro,this,&TTianSockets::senterro);
 
 
-    connect(this,&TTianSockets::connectsocket,tmp,&TcpSocket::cth);
+    connect(this,&TTianSockets::connectsocket,m_socket,&TcpSocket::cth);
     //读数命令包 03
-    connect(this,&TTianSockets::send,tmp,&TcpSocket::send);
+    connect(this,&TTianSockets::send,m_socket,&TcpSocket::send);
     //写数命令包 06
-    connect(this,&TTianSockets::write1,tmp,&TcpSocket::write1);
+    connect(this,&TTianSockets::write1,m_socket,&TcpSocket::write1);
     //设置波形 50
-    connect(this,&TTianSockets::waveset2,tmp,&TcpSocket::waveset2);
+    connect(this,&TTianSockets::waveset2,m_socket,&TcpSocket::waveset2);
     //读波形  51
-    connect(this,&TTianSockets::waveread2,tmp,&TcpSocket::waveread2);
+    connect(this,&TTianSockets::waveread2,m_socket,&TcpSocket::waveread2);
     //停止波形
-    connect(this,&TTianSockets::wavestop,tmp,&TcpSocket::wavestop);
+    connect(this,&TTianSockets::wavestop,m_socket,&TcpSocket::wavestop);
     //请求客户端命令包
-    connect(tmp,&TcpSocket::qusetdata,this,&TTianSockets::qusetdata);
+    connect(m_socket,&TcpSocket::qusetdata,this,&TTianSockets::qusetdata);
     //客户端返回命令包
-    connect(tmp,&TcpSocket::receivedata,this,&TTianSockets::receivedata);
-    connect(tmp,&TcpSocket::receivedata2,this,&TTianSockets::receivedata2);
+    connect(m_socket,&TcpSocket::receivedata,this,&TTianSockets::receivedata);
+    connect(m_socket,&TcpSocket::receivedata2,this,&TTianSockets::receivedata2);
 
     connect(this,&TTianSockets::sig_WaveData,g_wave_widget,&WavePlot::slot_WaveData);
     connect(this,&TTianSockets::sig_EventData,g_event_widget,&SysEvent::on_EventData);
     //故障波形 60
-    connect(this,&TTianSockets::faultwavestate,tmp,&TcpSocket::faultwavestate);
+    connect(this,&TTianSockets::faultwavestate,m_socket,&TcpSocket::faultwavestate);
     //事件读取
-    connect(this,&TTianSockets::enventread,tmp,&TcpSocket::enventread);
+    connect(this,&TTianSockets::enventread,m_socket,&TcpSocket::enventread);
     //事件保存
     connect(this,&TTianSockets::EventSave,g_event_widget,&SysEvent::EventSave);
 
-    tmp->moveToThread(th);
+    m_socket->moveToThread(m_thread);
 
     //自动读取线程
     connect(&tm,&QTimer::timeout,this,&TTianSockets::sent);
@@ -491,7 +496,22 @@ void TTianSockets::receivedata2(const QString &str, const QByteArray &barr,int x
 
 TTianSockets::~TTianSockets()
 {
-    //qDeleteAll(tcps);
+    tm.stop();
+    emit disconnectsoc();
+    if (m_socket)
+    {
+        m_socket->abort();
+        m_socket->disconnectFromHost();
+        m_socket->deleteLater();
+        m_socket = nullptr;
+    }
+    if (m_thread)
+    {
+        m_thread->quit();
+        m_thread->wait(2000);
+        m_thread->deleteLater();
+        m_thread = nullptr;
+    }
 }
 
 bool TTianSockets::ReadWatchCmd()

@@ -59,6 +59,8 @@ public slots:
 private:
 
     QTimer tm;
+    QThread* m_thread = nullptr;
+    TcpSocket* m_socket = nullptr;
     long nMBAP = 0;
     long nlastMBAP = 0;
     int nWaveSta = 0;
