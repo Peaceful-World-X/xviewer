@@ -22,7 +22,7 @@ Dlg_Communix::Dlg_Communix(QWidget *parent) :
     ui(new Ui::Dlg_Communix)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     //statusBar= new QStatusBar(this);
     //ui->verticalLayout->addWidget(statusBar);

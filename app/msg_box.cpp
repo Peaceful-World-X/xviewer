@@ -5,7 +5,7 @@ MsgBox::MsgBox(QWidget *parent)
     : DropShadowWidget(parent)
 {
     this->resize(280, 160);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     title_label = new QLabel();
     title_icon_label = new QLabel();
@@ -13,11 +13,10 @@ MsgBox::MsgBox(QWidget *parent)
     ok_button = new QPushButton();
     cancel_button = new QPushButton();
 
-    QPixmap title_pixmap(":/img/safe");
-    title_icon_label->setPixmap(title_pixmap);
+    // QPixmap title_pixmap(":/img/safe");
+    // title_icon_label->setPixmap(title_pixmap);
     title_icon_label->setFixedSize(16, 16);
     title_icon_label->setScaledContents(true);
-    close_button->setPicName(QString(":/sysButton/close"));
 
     title_label->setFixedHeight(30);
     title_label->setStyleSheet("color:white;");
@@ -113,8 +112,12 @@ void MsgBox::paintEvent(QPaintEvent *event)
     int height = 35;
     QPainter painter(this);
     painter.setPen(Qt::NoPen);
+
+    // 使用纯色背景而不是图片
+    painter.setBrush(QColor(skin_name));
+    painter.drawRect(QRect(SHADOW_WIDTH, SHADOW_WIDTH, this->width()-2*SHADOW_WIDTH, this->height()-2*SHADOW_WIDTH));
+
     painter.setBrush(Qt::white);
-    painter.drawPixmap(QRect(SHADOW_WIDTH, SHADOW_WIDTH, this->width()-2*SHADOW_WIDTH, this->height()-2*SHADOW_WIDTH), QPixmap(skin_name));
     painter.drawRect(QRect(SHADOW_WIDTH, height, this->width()-2*SHADOW_WIDTH, this->height()-height-SHADOW_WIDTH));
 }
 

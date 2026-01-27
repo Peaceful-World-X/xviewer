@@ -10,7 +10,7 @@ ChConfig::ChConfig(QWidget *parent) :
     ui(new Ui::ChConfig)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     LoadPlotChannel();
     LoadPara(ui->tView1);

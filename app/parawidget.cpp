@@ -22,7 +22,7 @@
 ParaWidget::ParaWidget(QWidget *parent) : QWidget(parent)
 {
 
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
     mysql_ptr = new Mysql_Util();
 
     main_splitter = new QSplitter();
@@ -55,10 +55,6 @@ ParaWidget::ParaWidget(QWidget *parent) : QWidget(parent)
     //根节点
     root = new QTreeWidgetItem(left_tree_widget,QStringList(QString("参数列表")));
 
-    icon_root.addPixmap(QPixmap(":/tree/img/root2.png"), QIcon::Selected);
-    icon_root.addPixmap(QPixmap(":/img/otian"), QIcon::Normal);
-    root->setIcon(0, icon_root);
-
 
     icon_sub_net.addPixmap(QPixmap(":/img/read"), QIcon::Selected);
     icon_sub_net.addPixmap(QPixmap(":/img/rm"), QIcon::Normal);
@@ -66,6 +62,8 @@ ParaWidget::ParaWidget(QWidget *parent) : QWidget(parent)
     icon_sub_para.addPixmap(QPixmap(":/mg/read"), QIcon::Selected);
     icon_sub_para.addPixmap(QPixmap(":/img/rm"), QIcon::Normal);
 
+    // 注释掉CONV.A/B/C子节点的创建
+    /*
     //子节点
     sub_A= new QTreeWidgetItem(root,QStringList(QString("CONV.A"))); //子节点1
     root->addChild(sub_A); //添加子节点
@@ -78,6 +76,12 @@ ParaWidget::ParaWidget(QWidget *parent) : QWidget(parent)
     sub_C= new QTreeWidgetItem(root,QStringList(QString("CONV.C"))); //子节点1
     root->addChild(sub_C); //添加子节点
     sub_C->setIcon(0, icon_sub_net);
+    */
+
+    // 创建隐藏的节点指针，指向root，用于兼容现有代码
+    sub_A = root;
+    sub_R = root;
+    sub_C = root;
 
     /*
     left_tree_widget->expandAll(); //结点全部展开
@@ -111,7 +115,6 @@ ParaWidget::ParaWidget(QWidget *parent) : QWidget(parent)
 
 
     actionGroup = new QAction("参数组...", left_tree_widget);   //因为是在QTreeWidget内实现右键，所以以其作为父类
-    actionGroup->setIcon(QPixmap(":/tree/root"));
     connect(actionGroup,SIGNAL(triggered()),this,SLOT(ParaGroupSlot()));
     actionItem = new QAction("数据项...", left_tree_widget);   //因为是在QTreeWidget内实现右键，所以以其作为父类
     actionItem->setIcon(QPixmap(":/img/Allsafe"));
@@ -126,7 +129,7 @@ ParaWidget::ParaWidget(QWidget *parent) : QWidget(parent)
     tm.setInterval(100);
     tm.start();
 
-    right_tableview->setMouseTracking(true);    
+    right_tableview->setMouseTracking(true);
     right_tableview->setFont(QFont("微软雅黑",9));
     left_tree_widget->setFont(QFont("微软雅黑",9));
     connect(right_tableview, SIGNAL(entered(QModelIndex)),this, SLOT(showToolTip(QModelIndex)));
@@ -164,75 +167,46 @@ void ParaWidget::treeItemClicked(QTreeWidgetItem* in1,int in2)
     sConvx = "";
     sNets  = "";
     sPara  = "";
-    //左键单击
-    if(in1->parent())
+
+    // 点击的是根节点，不处理
+    if(in1 == root)
     {
-      if(in1->parent()->text(in2)=="CONV.A")
-        {
-            QString str = in1->text(in2).left(2);
-            LoadPara2(str.toInt(),"A");
-            sConvx = "CONV.A";
-            sNets = in1->text(in2).trimmed();
+        return;
+    }
 
-            CONVX *pconvx = nullptr;
-            int n1=0;
-            int n2 = str.toInt();
-            for(int i=0;i<g_convx.at(n1)->ConvX.count();i++)
+    // 现在所有参数组都直接在root下，不再有CONV.A/B/C中间层
+    if(in1->parent() == root)
+    {
+        // 获取参数组ID（节点文本前两个字符）
+        QString str = in1->text(in2).left(2);
+        int groupId = str.toInt();
+
+        // 默认从CONV.A中查找并加载
+        LoadPara2(groupId, "A");
+        sConvx = "CONV.A";
+        sNets = in1->text(in2).trimmed();
+
+        CONVX *pconvx = nullptr;
+        // 在所有CONVX组中查找匹配的参数组
+        for(int n1 = 0; n1 < g_convx.count(); n1++)
+        {
+            for(int i = 0; i < g_convx.at(n1)->ConvX.count(); i++)
             {
-               if(n2==g_convx.at(n1)->ConvX.at(i)->id)
-               {
-                   pconvx = g_convx.at(n1)->ConvX.at(i);
-                   emit SetConvX(pconvx);
-                   m_pconv = pconvx;
-                   break;
-               }
-            }
-
-            //connect(para_widget,&ParaWidget::SetConvX,socket_widget,&SocketsWidget::SetConvX);
-        }
-        else if(in1->parent()->text(in2)=="CONV.B")
-        {
-            QString str = in1->text(in2).left(2);
-            LoadPara(str.toInt(),"B");
-            sConvx = "CONV.B";
-            sNets = in1->text(in2).trimmed();
-
-            CONVX *pconvx = nullptr;
-            int n1=1;
-            int n2 = str.toInt();
-            for(int i=0;i<g_convx.at(n1)->ConvX.count();i++)
-            {
-               if(n2==g_convx.at(n1)->ConvX.at(i)->id)
-               {
-                   pconvx = g_convx.at(n1)->ConvX.at(i);
-                   emit SetConvX(pconvx);
-                   m_pconv = pconvx;
-                   break;
-               }
-            }
-        }
-        else if(in1->parent()->text(in2)=="CONV.C")
-        {
-            QString str = in1->text(in2).left(2);
-             LoadPara(str.toInt(),"C");
-
-             sConvx = "CONV.C";
-             sNets = in1->text(in2).trimmed();
-
-             CONVX *pconvx = nullptr;
-             int n1=2;
-             int n2 = str.toInt();
-             for(int i=0;i<g_convx.at(n1)->ConvX.count();i++)
-             {
-                if(n2==g_convx.at(n1)->ConvX.at(i)->id)
+                if(groupId == g_convx.at(n1)->ConvX.at(i)->id)
                 {
                     pconvx = g_convx.at(n1)->ConvX.at(i);
                     emit SetConvX(pconvx);
                     m_pconv = pconvx;
+
+                    // 根据找到的位置设置sConvx
+                    if(n1 == 0) sConvx = "CONV.A";
+                    else if(n1 == 1) sConvx = "CONV.B";
+                    else if(n1 == 2) sConvx = "CONV.C";
+
                     break;
                 }
-             }
-
+            }
+            if(pconvx) break;
         }
     }
 
@@ -294,43 +268,24 @@ void ParaWidget::fucSlotTest2(QTreeWidgetItem* in1,int in2)
 
 void ParaWidget::LoadNet()
 {
-
     CONVX* vx=nullptr;
     QString snode;
-    SYS_CONVX* convx_a = g_convx.at(0);
-    SYS_CONVX* convx_b = g_convx.at(1);
-    SYS_CONVX* convx_c = g_convx.at(2);
-    for(int i=0;i<convx_a->ConvX.count();i++)
-    {
-        vx = convx_a->ConvX.at(i);
-        snode =QString().sprintf("%02d: ",vx->id) + vx->name;
-        QTreeWidgetItem* sub= new QTreeWidgetItem(sub_A,QStringList(snode)); //子节点1
-        sub_A->addChild(sub); //添加子节点
-        vx->treenode = sub;
-        vx->parentnode = sub_A;
-        sub->setIcon(0, icon_sub_net);
-    }
 
-    for(int i=0;i<convx_b->ConvX.count();i++)
+    // 由于sub_A、sub_R、sub_C都指向root，只需要加载一次即可
+    // 遍历所有CONVX组并添加到root
+    for(int n = 0; n < g_convx.count(); n++)
     {
-        vx = convx_b->ConvX.at(i);
-        snode =QString().sprintf("%02d: ",vx->id) + vx->name;
-        QTreeWidgetItem* sub= new QTreeWidgetItem(sub_R,QStringList(snode)); //子节点1
-        sub_R->addChild(sub); //添加子节点
-        vx->treenode = sub;
-        vx->parentnode = sub_R;
-        sub->setIcon(0, icon_sub_net);
-    }
-
-    for(int i=0;i<convx_c->ConvX.count();i++)
-    {
-        vx = convx_c->ConvX.at(i);
-        snode =QString().sprintf("%02d: ",vx->id) + vx->name;
-        QTreeWidgetItem* sub= new QTreeWidgetItem(sub_C,QStringList(snode)); //子节点1
-        sub_R->addChild(sub); //添加子节点
-        vx->treenode = sub;
-        vx->parentnode = sub_C;
-        sub->setIcon(0, icon_sub_net);
+        SYS_CONVX* convx = g_convx.at(n);
+        for(int i = 0; i < convx->ConvX.count(); i++)
+        {
+            vx = convx->ConvX.at(i);
+            snode = QString().sprintf("%02d: ", vx->id) + vx->name;
+            QTreeWidgetItem* sub = new QTreeWidgetItem(root, QStringList(snode));
+            root->addChild(sub);
+            vx->treenode = sub;
+            vx->parentnode = root;
+            sub->setIcon(0, icon_sub_net);
+        }
     }
     return;
 
@@ -443,7 +398,8 @@ void ParaWidget::LoadPara2(int nid,QString snet)
     strList.push_back("参数ID");
     strList.push_back("参数名称");
     strList.push_back("当前值");
-    strList.push_back("默认值");
+    strList.push_back("小数位");
+    strList.push_back("类型");
     strList.push_back("单位");
     strList.push_back("描述");
 
@@ -471,25 +427,34 @@ void ParaWidget::LoadPara2(int nid,QString snet)
     {
 
         para = cvx->listShow[g_sysuser->nlever].at(i);
-        item = model2->item(i,4);
+        // 从sUUID提取参数组序号和参数序号
+        // sUUID格式: Net-参数组序号:参数序号 (例如: A-01:05)
+        QString paraId = para->sUUID;
+        int dashPos = paraId.indexOf('-');
+        if (dashPos >= 0)
+        {
+            paraId = paraId.mid(dashPos + 1); // 提取"01:05"部分
+            paraId.replace(':', '-');          // 替换为"01-05"
+        }
+
         key = para->sUUID;
         nCol = 0;
         if(!item)
         {
             int ntype = para->WRState.toInt();
             if(ntype == 0)
-                item =new QStandardItem(icon_read,key);
+                item =new QStandardItem(icon_read,paraId);
             else if(ntype == 1)
-                 item =new QStandardItem(icon_write,key);
+                 item =new QStandardItem(icon_write,paraId);
             else if(ntype == 2)
-                 item =new QStandardItem(icon_rw,key);
+                 item =new QStandardItem(icon_rw,paraId);
             else
-                 item =new QStandardItem(icon_read,key);
+                 item =new QStandardItem(icon_read,paraId);
             item->setData(ntype);
         }
         else
         {
-            item =new QStandardItem(icon_read,key);
+            item =new QStandardItem(icon_read,paraId);
             item->setData(0);
         }
         model2->setItem(i,nCol,item);
@@ -525,7 +490,7 @@ void ParaWidget::LoadPara2(int nid,QString snet)
             item =new QStandardItem();
             model2->setItem(i,nCol,item);
         }
-        item->setText(para->sDefaultValue);
+        item->setText(para->Bit);  // 小数位使用Bit字段
         item->setTextAlignment(Qt::AlignCenter);
 
         nCol = 4;
@@ -535,10 +500,30 @@ void ParaWidget::LoadPara2(int nid,QString snet)
             item =new QStandardItem();
             model2->setItem(i,nCol,item);
         }
-        item->setText(para->Unit);
+        // 将VType数字转换为可读文本
+        QString typeText;
+        if(para->VType == "0")
+            typeText = "开关量";
+        else if(para->VType == "1")
+            typeText = "整型";
+        else if(para->VType == "2")
+            typeText = "浮点型";
+        else
+            typeText = para->VType;
+        item->setText(typeText);
         item->setTextAlignment(Qt::AlignCenter);
 
         nCol = 5;
+        item = model2->item(i,nCol);
+        if(!item)
+        {
+            item =new QStandardItem();
+            model2->setItem(i,nCol,item);
+        }
+        item->setText(para->Unit);
+        item->setTextAlignment(Qt::AlignCenter);
+
+        nCol = 6;
         item = model2->item(i,nCol);
         if(!item)
         {
@@ -552,10 +537,6 @@ void ParaWidget::LoadPara2(int nid,QString snet)
     pView->setModel(model2);
     pView->setColumnWidth(0,150);
     pView->setColumnWidth(1,250);
-    if(g_sysuser->nlever >=2)
-        pView->setColumnHidden(3,false);
-    else
-        pView->setColumnHidden(3,true);
     RefreshViewValue2();
 
 }
@@ -576,7 +557,8 @@ void ParaWidget::LoadPara(int nid,QString snet)
     strList.push_back("参数ID");
     strList.push_back("参数名称");
     strList.push_back("当前值");
-    strList.push_back("默认值");
+    strList.push_back("小数位");
+    strList.push_back("类型");
     strList.push_back("单位");
     strList.push_back("描述");
 
@@ -638,7 +620,7 @@ void ParaWidget::LoadPara(int nid,QString snet)
            model2->setItem(i,nCol,item);
        }
 
-       nCol = 1;       
+       nCol = 1;
        item = model2->item(i,nCol);
        if(!item)
        {
@@ -665,7 +647,11 @@ void ParaWidget::LoadPara(int nid,QString snet)
            item =new QStandardItem();
            model2->setItem(i,nCol,item);
        }
-       item->setText("--");
+       // 小数位列 - 使用Bit字段
+       if(para)
+           item->setText(para->Bit);
+       else
+           item->setText("--");
        item->setTextAlignment(Qt::AlignCenter);
 
        nCol = 4;
@@ -675,10 +661,37 @@ void ParaWidget::LoadPara(int nid,QString snet)
            item =new QStandardItem();
            model2->setItem(i,nCol,item);
        }
-       item->setText(strlist1.at(6));
+       // 将VType数字转换为可读文本
+       QString typeText;
+       if(para)
+       {
+           if(para->VType == "0")
+               typeText = "开关量";
+           else if(para->VType == "1")
+               typeText = "整型";
+           else if(para->VType == "2")
+               typeText = "浮点型";
+           else
+               typeText = para->VType;
+       }
+       else
+       {
+           typeText = "--";
+       }
+       item->setText(typeText);
        item->setTextAlignment(Qt::AlignCenter);
 
        nCol = 5;
+       item = model2->item(i,nCol);
+       if(!item)
+       {
+           item =new QStandardItem();
+           model2->setItem(i,nCol,item);
+       }
+       item->setText(strlist1.at(6));
+       item->setTextAlignment(Qt::AlignCenter);
+
+       nCol = 6;
        item = model2->item(i,nCol);
        if(!item)
        {
@@ -692,10 +705,6 @@ void ParaWidget::LoadPara(int nid,QString snet)
    pView->setModel(model2);
    pView->setColumnWidth(0,150);
    pView->setColumnWidth(1,250);
-   if(g_sysuser->nlever >=2)
-       pView->setColumnHidden(3,false);
-   else
-       pView->setColumnHidden(3,true);
    RefreshViewValue2();
    //mutex.unlock();
 
@@ -721,20 +730,6 @@ void ParaWidget::RefreshViewValue2()
         int nCol = 2;
         item = model2->item(n1,nCol);
         item->setText(m_pconv->listShow[g_sysuser->nlever].at(n1)->sValue);
-        nCol=3;
-        item = model2->item(n1,nCol);
-        item->setText(m_pconv->listShow[g_sysuser->nlever].at(n1)->sDefaultValue);
-        if(m_pconv->listShow[g_sysuser->nlever].at(n1)->sDefaultValue != "--")
-        {
-            if(m_pconv->listShow[g_sysuser->nlever].at(n1)->sValue != m_pconv->listShow[g_sysuser->nlever].at(n1)->sDefaultValue)
-            {
-                item->setBackground(QBrush(QColor(255, 170, 250)));
-            }
-            else
-            {
-                item->setBackground(model2->item(n1,2)->background());
-            }
-        }
         n1++;
     }
     right_tableview->setModel(model2);
@@ -1132,7 +1127,7 @@ void ParaWidget::on_tableView_customContextMenuRequested(QPoint pos)
             pActSys->setVisible(false);
             pActDebug->setVisible(false);
             pActWatch->setVisible(false);
-            pActFloatWin->setVisible(false);            
+            pActFloatWin->setVisible(false);
             pcopy->setVisible(false);
         }
         if(RoleWritePermit())
@@ -1174,7 +1169,7 @@ void ParaWidget::WriteAction_triggered()
             Conv_PARA *vpara = m_pconv->listPara.at(nrow);
             if(vpara->VType.toInt() == 0)
             {
-                Dlg_WriteDi*dlg = new Dlg_WriteDi(this);                
+                Dlg_WriteDi*dlg = new Dlg_WriteDi(this);
                 dlg->SetPara(vpara);
                 QObject::connect(dlg,&Dlg_WriteDi::SetParaValue,g_socket,&SocketsWidget::SetParaValue);
                 dlg->exec();

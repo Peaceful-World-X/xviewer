@@ -10,7 +10,7 @@
 #define WINDOW_BUTTON_COUNT     4
 #define WINDOW_PAGE_MOVE        20
 #define WINDOW_ONEBUTTON_WIDTH  170
-#define DEFAULT_SKIN            ":/skin/17_big"
+#define DEFAULT_SKIN            "#F5F8F7"
 
 typedef enum{
     UI_EN,

@@ -58,7 +58,7 @@ FloatingWidget::FloatingWidget(FloatingFeature D, QWidget * parent, Qt::WindowFl
     m_timerupdate->start(300);
 
     this->setWindowTitle("");
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     InitButtonStyleSheet(pButton_Stop,new QColor(0, 170, 0));
     InitButtonStyleSheet(pButton_Write,new QColor(0, 170, 0));
@@ -735,7 +735,7 @@ void FloatingWidget::load1()
 }
 
 void FloatingWidget::MoveWindow(const QPoint & start, const QPoint & end, unsigned int step)
-{	
+{
 
     //qDebug()<<"MoveWindow(): start x:"<<start.x() << "\t"<<"stop x:"<<end.x();
 
@@ -795,7 +795,7 @@ void FloatingWidget::HideDockWidget()
 
     //qDebug()<<"HideDockWidget() 0 ";
 
-	if (frameGeometry().left() - CHECK_BORDER <= rect.top() 
+	if (frameGeometry().left() - CHECK_BORDER <= rect.top()
 		&& TEST_BIT(m_feature, LeftArea))
 	{
         MoveWindow(pos(), pos() - QPoint(curWidth - HIDE_BORDER, 0));
@@ -959,7 +959,7 @@ void FloatingWidget::mouseReleaseEvent(QMouseEvent * event)
 	QWidget::mouseReleaseEvent(event);
 }
 
-void FloatingWidget::enterEvent(QEvent * e) 
+void FloatingWidget::enterEvent(QEvent * e)
 {
     //qDebug()<<"enterEvent(QEvent * e) ";
 	if (m_timer && m_timer->isActive())
@@ -972,7 +972,7 @@ void FloatingWidget::enterEvent(QEvent * e)
 	QWidget::enterEvent(e);
 }
 
-void FloatingWidget::leaveEvent(QEvent * e) 
+void FloatingWidget::leaveEvent(QEvent * e)
 {
     //qDebug()<<"leaveEvent(QEvent * e) ";
 	QPoint mousePos = mapFromGlobal(QCursor::pos());

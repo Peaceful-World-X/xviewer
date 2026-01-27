@@ -3,7 +3,7 @@
 MainMenu::MainMenu(QWidget *widget)
     : QMenu(widget)
 {
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
     this->createActions();
     this->translateActions();
 

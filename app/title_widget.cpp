@@ -6,7 +6,7 @@
 TitleWidget::TitleWidget(QWidget *parent)
     : QWidget(parent)
 {
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
     version_title = new QLabel();
     skin_button = new PushButton();
     main_menu_button = new PushButton();
@@ -19,15 +19,6 @@ TitleWidget::TitleWidget(QWidget *parent)
     user_button->setText("用户管理");
 
     version_title->setObjectName("whiteLabel");
-
-    //设置图片
-    medal_button->setPicName(QString(":/sysButton/medal"));
-    skin_button->setPicName(QString(":/sysButton/skin"));
-    min_button->setPicName(QString(":/sysButton/min"));
-    max_button->setPicName(QString(":/sysButton/skin"));
-    close_button->setPicName(QString(":/sysButton/close"));
-    main_menu_button->setPicName(QString(":/sysButton/menu"));
-    feedback_button->setPicName(QString(":/sysButton/feedback"));
 
     connect(skin_button, SIGNAL(clicked()), this, SIGNAL(showSkin()));
     connect(main_menu_button, SIGNAL(clicked()), this, SIGNAL(showMainMenu()));
@@ -88,7 +79,7 @@ TitleWidget::TitleWidget(QWidget *parent)
         button_list.append(tool_button);
         connect(tool_button, SIGNAL(clicked()), signal_mapper, SLOT(map()));
         signal_mapper->setMapping(tool_button, QString::number(i, 11));
-        tool_button->setMinimumWidth(nButtonWidth);        
+        tool_button->setMinimumWidth(nButtonWidth);
         tool_button->setMinimumHeight(nButtonheight);
         button_layout->addWidget(tool_button, 1, Qt::AlignBottom);
     }
@@ -146,6 +137,12 @@ TitleWidget::TitleWidget(QWidget *parent)
 
     setLayout(main_layout);
     setFixedHeight(110);
+
+    // 设置工具栏背景色为青蓝色 - 确保覆盖QSS
+    setAutoFillBackground(true);
+    QPalette pal = palette();
+    pal.setColor(QPalette::Window, QColor("#0067C0"));
+    setPalette(pal);
 
     is_move = false;
 }

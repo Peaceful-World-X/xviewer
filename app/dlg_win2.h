@@ -16,6 +16,7 @@ public:
     ~Dlg_Win2();
 
     void UseComux(QString str1);
+    void autoSelectACDC();  // 自动选择ACDC
 private slots:
     void on_pBtn_Login_clicked();
 

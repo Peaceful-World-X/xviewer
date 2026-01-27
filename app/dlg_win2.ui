@@ -61,7 +61,7 @@
      <item>
       <widget class="QLabel" name="lb_company">
        <property name="text">
-        <string>@ 2018 - 2030 xxx科技有限公司</string>
+        <string></string>
        </property>
       </widget>
      </item>

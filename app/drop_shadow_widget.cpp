@@ -8,7 +8,7 @@ DropShadowWidget::DropShadowWidget(QWidget *parent)
 {
     setWindowFlags(Qt::FramelessWindowHint | Qt::Dialog);
     setAttribute(Qt::WA_TranslucentBackground);
-    //this->setWindowIcon(QIcon(":/img/Ltd1"));
+    //this->setWindowIcon(QIcon(":/img/app"));
     //初始化为未按下鼠标左键
     mouse_press = false;
 }

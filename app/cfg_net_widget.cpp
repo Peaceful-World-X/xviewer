@@ -7,7 +7,7 @@ Cfg_Net_Widget::Cfg_Net_Widget(QWidget *parent) //: QWidget(parent)
 {
     this->setFixedSize(520, 290);
     this->init();
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
 
     QHBoxLayout *title_layout = new QHBoxLayout();
@@ -70,18 +70,16 @@ void Cfg_Net_Widget::init()
     close_button = new PushButton();
     ok_button = new QPushButton();
 
-    QPixmap title_pixmap(":/img/safe");
-    title_icon_label->setPixmap(title_pixmap);
+    // QPixmap title_pixmap(":/img/safe");
+    // title_icon_label->setPixmap(title_pixmap);
     title_icon_label->setFixedSize(16, 16);
     title_icon_label->setScaledContents(true);
 
-    close_button->setPicName(QString(":/sysButton/close"));
-
     title_label->setFixedHeight(30);
     ok_button->setFixedSize(75, 25);
-    QPixmap pixmap(":/img/360safe");
-    icon_label->setPixmap(pixmap);
-    icon_label->setFixedSize(pixmap.size());
+    // QPixmap pixmap(":/img/360safe");
+    // icon_label->setPixmap(pixmap);
+    // icon_label->setFixedSize(pixmap.size());
 
     title_label->setObjectName("whiteLabel");
     copyright_label->setObjectName("grayLabel");
@@ -133,8 +131,12 @@ void Cfg_Net_Widget::paintEvent(QPaintEvent *event)
     int height = 35;
     QPainter painter(this);
     painter.setPen(Qt::NoPen);
+
+    // 使用纯色背景而不是图片
+    painter.setBrush(QColor(skin_name));
+    painter.drawRect(QRect(SHADOW_WIDTH, SHADOW_WIDTH, this->width()-2*SHADOW_WIDTH, this->height()-2*SHADOW_WIDTH));
+
     painter.setBrush(Qt::white);
-    painter.drawPixmap(QRect(SHADOW_WIDTH, SHADOW_WIDTH, this->width()-2*SHADOW_WIDTH, this->height()-2*SHADOW_WIDTH), QPixmap(skin_name));
     painter.drawRect(QRect(SHADOW_WIDTH, height, this->width()-2*SHADOW_WIDTH, this->height()-height-SHADOW_WIDTH));
 }
 

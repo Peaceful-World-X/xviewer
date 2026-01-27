@@ -22,7 +22,7 @@ SocketsWidget::SocketsWidget(QWidget *parent) :
     ui(new Ui::SocketsWidget)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     connect(this,&SocketsWidget::sin_Operate,g_sysWind,&MainWidget::on_Operate);
     loadip();
@@ -101,7 +101,7 @@ void SocketsWidget::connected()
 
 void SocketsWidget::disconnected()
 {
-   appendLog("断开主机");   
+   appendLog("断开主机");
    emit sin_Operate("系统","","本机", "通讯状态","断开连接.",QDateTime::currentDateTime().toString("yyyy-MM-dd hh:mm:ss"),0);
    emit signs_tcpinfo("断开主机");
    m_bconnected = false;
@@ -214,7 +214,7 @@ void SocketsWidget::TcpConnect()
             connect(tcps,&TTianSockets::sentstring,[&](const QString & str){
                 if(ui->ckbox_AutoMsg->isChecked())
                 {
-                    appendLog(str);                    
+                    appendLog(str);
                 }});
             //设置监视组
             connect(this,&SocketsWidget::SetConvX,tcps,&TTianSockets::SetConvX);
@@ -480,7 +480,7 @@ void SocketsWidget::SetConvX1(CONVX *pconvx)
            model2->setItem(i,nCol,item);
        }
        item->setText(para->VName);
-       item->setTextAlignment(Qt::AlignLeft);
+       item->setTextAlignment(Qt::AlignCenter);
 
        nCol = 2;
        item = model2->item(i,nCol);
@@ -546,7 +546,7 @@ void SocketsWidget::SaveCofig(QString ip, QString port)//保存配置文件
     }
     if(!find)
     {
-        ui->cmbIp->addItem(ip,port);        
+        ui->cmbIp->addItem(ip,port);
     }
     SaveCofigfile();
 }
@@ -664,7 +664,7 @@ void SocketsWidget::slotWaveState(int nstate)
 
 
 void SocketsWidget::on_pButton_sime_clicked()
-{    
+{
     QProcess* caller = new QProcess(this);
     QString sfile = GetAppPath() + "/QThreadTcpServer.exe";
 

@@ -14,7 +14,7 @@ SysPara::SysPara(QWidget *parent) :
     ui(new Ui::SysPara)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
     connect(this,&SysPara::sin_Operate,g_sysWind,&MainWidget::on_Operate);
 
     initview();

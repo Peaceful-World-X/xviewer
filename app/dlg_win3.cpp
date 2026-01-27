@@ -11,7 +11,7 @@ Dlg_Win3::Dlg_Win3(QWidget *parent) :
     ui(new Ui::Dlg_Win3)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
     LoadComux();
     InitButtonStyleSheet(ui->pBtn_ok,new QColor(0, 170, 0));
 

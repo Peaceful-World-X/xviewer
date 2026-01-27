@@ -9,7 +9,7 @@ Dlg_Write::Dlg_Write(QWidget *parent) :
     ui(new Ui::Dlg_Write)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     connect(this,&Dlg_Write::sin_Operate,g_sysWind,&MainWidget::on_Operate);
     InitButtonStyleSheet(ui->pButton_close,new QColor(0, 170, 0));

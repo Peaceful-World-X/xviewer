@@ -17,7 +17,7 @@ WaveFaultPlot::WaveFaultPlot(QWidget *parent) :
     ui(new Ui::WaveFaultPlot)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     setFocusPolicy(Qt::StrongFocus);
     installEventFilter(this);
@@ -132,17 +132,6 @@ void WaveFaultPlot::InitIcon()
     QIcon icon_left;
     QIcon icon_right;
      */
-    icon_start.addPixmap(QPixmap(":/img/wavedown"));
-    icon_stop.addPixmap(QPixmap(":/img/pause"));
-    icon_add.addPixmap(QPixmap(":/img/add"));
-    icon_sub.addPixmap(QPixmap(":/img/sub3"));
-    icon_left.addPixmap(QPixmap(":/img/left"));
-    icon_right.addPixmap(QPixmap(":/img/right"));
-    icon_record.addPixmap(QPixmap(":/img/record"));
-
-    ui->pBtn_run->setIcon(icon_start);
-    ui->pBtn_stop->setIcon(icon_stop);
-    ui->pBtn_Zoom_min->setIcon(icon_add);
     ui->pBtn_Zoom_Large->setIcon(icon_sub);
     ui->pBtn_Zoom_left->setIcon(icon_left);
     ui->pBtn_Zoom_right->setIcon(icon_right);
@@ -2119,7 +2108,7 @@ void WaveFaultPlot::Save_Data(bool bquest)
             m_pfaultwave->head.code[2],
             m_pfaultwave->head.code[3],
             m_pfaultwave->head.code[4],
-            m_pfaultwave->head.code[5] );    
+            m_pfaultwave->head.code[5] );
 
     if(m_sfaultpath!="")
         filename = m_sfaultpath +"/" + filename;
@@ -2259,7 +2248,7 @@ void WaveFaultPlot::Save_scvData()
 }
 
 bool WaveFaultPlot::Read_Data()
-{    
+{
     QString path = GetFaultWavePath();
     QString filename = QFileDialog::getOpenFileName(this, tr("读取波形文件"), path, tr("故障波形 (*.fw);;故障波形 (*.csv);;录波波形 (*.csv)"));
 
@@ -2609,7 +2598,7 @@ void WaveFaultPlot::WaveRecordRead(QString fileName,QString stype)
                     m_RtWave[i]->x1.clear();
                     m_RtWave[i]->y1.clear();
                     DisplayPtr[i] = nullptr;
-                    Displaychstr[i] = "";                    
+                    Displaychstr[i] = "";
                     m_ledit[i]->setText("");
                     m_ledit[i]->setToolTip("");
                     m_chbox[i]->setChecked(false);
@@ -2635,12 +2624,12 @@ void WaveFaultPlot::WaveRecordRead(QString fileName,QString stype)
                                 m_ledit[i-5]->setText(para->sUUID +" "+ para->VName);
                                 m_ledit[i-5]->setToolTip(para->sUUID +" "+ para->VName);
                                 m_chbox[i-5]->setChecked(true);
-                            }                         
+                            }
                             tmp =  tempbar.at(3);
                             m_cplotpara[i-5].lv =tmp.toDouble();
                             tmp =  tempbar.at(4);
                             m_cplotpara[i-5].offset =tmp.toDouble();
-                        }                       
+                        }
                     }
                     else if(i>20)
                     {

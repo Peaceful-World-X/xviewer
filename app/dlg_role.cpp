@@ -9,7 +9,7 @@ Dlg_Role::Dlg_Role(QWidget *parent) :
     ui(new Ui::Dlg_Role)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     loadRole();
     init();
@@ -140,7 +140,7 @@ void Dlg_Role::on_pBtn_close_clicked()
 
 void Dlg_Role::on_pBtn_Save_clicked()
 {
-    //检查是不是超级用户 超级用户授权部分按钮功能    
+    //检查是不是超级用户 超级用户授权部分按钮功能
    //loadRole();
     int index = ui->cmBox_role->currentIndex();
     if((index == 0)||(index == 1))

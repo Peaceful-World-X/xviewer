@@ -18,7 +18,7 @@ Dlg_SysPara::Dlg_SysPara(QWidget *parent) :
     ui(new Ui::Dlg_SysPara)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
 
     List1 << QStringLiteral("电网电压 A相") <<QStringLiteral("电网电压 B相") <<QStringLiteral("电网电压 C相")
@@ -1072,7 +1072,7 @@ void Dlg_SysPara::LoadAlarm(QTableView* pView)
            item =new QStandardItem(sid);
            model2->setItem(i,col,item);
            item->setTextAlignment(Qt::AlignCenter);
-       }     
+       }
    }
 
    pView->setModel(model2);
@@ -1104,7 +1104,7 @@ void Dlg_SysPara::LoadOprate(QTableView* pView)
     strList.push_back("通道");
     strList.push_back("名称");
     strList.push_back("参数ID");
-    strList.push_back("参数名称");    
+    strList.push_back("参数名称");
     strList.push_back("数值类型");
     strList.push_back("参数值");
     strList.push_back("颜色");
@@ -1240,7 +1240,7 @@ void Dlg_SysPara::LoadOprate(QTableView* pView)
        else
        {
            item->setText("--");
-       }      
+       }
    }
 
    pView->setModel(model2);
@@ -1382,7 +1382,7 @@ void Dlg_SysPara::Load1()
     {
         list.clear();
         key = settings.value(QString("Opra/ch/NetID_%1").arg(i),"").toString();
-        Val = settings.value(QString("Opra/ch/Value_%1").arg(i),"").toString();        
+        Val = settings.value(QString("Opra/ch/Value_%1").arg(i),"").toString();
         sType = settings.value(QString("Opra/ch/sType_%1").arg(i),"").toString();
           para = GetMap_ConvPara(key);
         if(para)

@@ -7,7 +7,7 @@ DlgLogin::DlgLogin(QWidget *parent) :
     ui(new Ui::DlgLogin)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     this->setStyleSheet("background-color: rgb(237,246,222);");
     this->setFixedSize(500,300);

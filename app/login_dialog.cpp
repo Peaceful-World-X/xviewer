@@ -7,7 +7,7 @@ LoginDialog::LoginDialog(QWidget *parent)
 	: DropShadowWidget(parent)
 {
 	this->resize(370, 275);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 	login = SAFE;
 	sina_login = SINA;
 	msg_box = new MsgBox();
@@ -54,9 +54,8 @@ LoginDialog::LoginDialog(QWidget *parent)
 	sina_button->setObjectName("skinButton");
 	renren_button->setObjectName("skinButton");
 
-	close_button->setPicName(QString(":/sysButton/close"));
 	title_label->setObjectName("whiteLabel");
-	
+
 	QHBoxLayout *title_layout = new QHBoxLayout();
 	title_layout->addWidget(title_label);
 	title_layout->addStretch();
@@ -89,7 +88,7 @@ LoginDialog::LoginDialog(QWidget *parent)
 	login_layout->addWidget(login_button);
 	login_layout->setSpacing(0);
 	login_layout->setContentsMargins(0, 0, 20, 10);
-	
+
 	QVBoxLayout *main_layout = new QVBoxLayout();
 	main_layout->addLayout(title_layout);
 	main_layout->addLayout(main_stacked_layout);
@@ -102,7 +101,7 @@ LoginDialog::LoginDialog(QWidget *parent)
 	connect(renren_button, SIGNAL(clicked()), this, SLOT(turnRenRen()));
 	connect(sina_button, SIGNAL(clicked()), this, SLOT(turnSina()));
 	connect(login_button, SIGNAL(clicked()), this, SLOT(verify()));
-	
+
 	this->setLayout(main_layout);
 	this->translateLanguage();
 
@@ -321,7 +320,7 @@ void LoginDialog::initSafeWidget()
 	protect_label->setObjectName("whiteLabel");
 
 	icon_label->setFixedSize(70, 70);
-	icon_label->setPixmap(QPixmap(":/img/360safe"));
+	// icon_label->setPixmap(QPixmap(":/img/360safe"));
 	icon_label->setScaledContents(true);
 
 	QVBoxLayout *info_layout = new QVBoxLayout();
@@ -403,8 +402,10 @@ void LoginDialog::paintEvent(QPaintEvent *event)
 
 	QPainter painter(this);
 	painter.setPen(Qt::NoPen);
-    painter.setBrush(Qt::white);
-	painter.drawPixmap(QRect(SHADOW_WIDTH, SHADOW_WIDTH, this->width()-2*SHADOW_WIDTH, this->height()-2*SHADOW_WIDTH), QPixmap(skin_name));
+
+	// 使用纯色背景而不是图片
+	painter.setBrush(QColor(skin_name));
+	painter.drawRect(QRect(SHADOW_WIDTH, SHADOW_WIDTH, this->width()-2*SHADOW_WIDTH, this->height()-2*SHADOW_WIDTH));
 
 	int sina_line = 0;
 	if(is_sina)
@@ -512,7 +513,7 @@ void LoginDialog::turnRenRen()
 			}
 			this->changeTitle();
 			this->turnWidget();
-			renren_button->setIcon(QIcon(":/img/safe"));
+			// renren_button->setIcon(QIcon(":/img/safe"));
 		}
 		break;
 	case RENREN:
@@ -524,7 +525,7 @@ void LoginDialog::turnRenRen()
 			else
 			{
 				login = SINA;
-			}	
+			}
 			this->changeTitle();
 			this->turnWidget();
 			renren_button->setIcon(QIcon(":/loginDialog/renren"));
@@ -539,7 +540,7 @@ void LoginDialog::turnRenRen()
 			else
 			{
 				login = SAFE;
-			}	
+			}
 			this->changeTitle();
 			this->turnWidget();
 			renren_button->setIcon(QIcon(":/loginDialog/sina"));
@@ -568,7 +569,7 @@ void LoginDialog::turnSina()
 			this->changeTitle();
 			this->turnWidget();
 			sina_login = SAFE;
-			sina_button->setIcon(QIcon(":/img/safe"));
+			// sina_button->setIcon(QIcon(":/img/safe"));
 		}
 		break;
 	case RENREN:
@@ -639,7 +640,7 @@ void LoginDialog::turnWidget()
 			QWidget *current_widget = main_stacked_layout->currentWidget();
 			if(current_widget != safe_renren_widget)
 			{
-				main_stacked_layout->setCurrentWidget(safe_renren_widget);	
+				main_stacked_layout->setCurrentWidget(safe_renren_widget);
 			}
 			QWidget *stack_current_widget = stacked_layout->currentWidget();
 			if(stack_current_widget != safe_widget)
@@ -679,7 +680,7 @@ void LoginDialog::turnWidget()
 				stacked_layout->setCurrentWidget(renren_widget);
 				register_button->hide();
 				forgot_button->hide();
-				auto_login_check_box->hide();	
+				auto_login_check_box->hide();
 			}
 			login_button->show();
 		}
@@ -687,5 +688,5 @@ void LoginDialog::turnWidget()
 
 	default:
 		break;
-	}	
+	}
 }

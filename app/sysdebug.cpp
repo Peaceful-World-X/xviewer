@@ -28,8 +28,8 @@ SysDebug::SysDebug(QWidget *parent) :
     QWidget(parent),
     ui(new Ui::SysDebug)
 {
-    ui->setupUi(this);    
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    ui->setupUi(this);
+    this->setWindowIcon(QIcon(":/img/app"));
     connect(this,&SysDebug::sin_Operate,g_sysWind,&MainWidget::on_Operate);
 
     initview();
@@ -748,7 +748,7 @@ bool SysDebug::Get_ParaSetValue(Conv_Para_Sys* para,int & nValue,bool bValue)
        int nvalue;
        if(para->pPara)
        {
-           noffest = para->sValue.toInt();           
+           noffest = para->sValue.toInt();
            nValue  = nbit << noffest;
            if(bValue)
            {
@@ -857,7 +857,7 @@ void SysDebug::on_update_state()
         return ;
     sys_para1 = g_sysOpate.at(PARA_OPERATE_STA_01);
     update_state(sys_para1,0,ui->pBtn_Operate1,ui->lb_pd1);
-    sys_para1 = g_sysOpate.at(PARA_OPERATE_STA_02);    
+    sys_para1 = g_sysOpate.at(PARA_OPERATE_STA_02);
     update_state(sys_para1,1,ui->pBtn_Operate2,ui->lb_pd1_2);
     sys_para1 = g_sysOpate.at(PARA_OPERATE_STA_03);
     update_state(sys_para1,2,ui->pBtn_Operate3,ui->lb_pd1_3);

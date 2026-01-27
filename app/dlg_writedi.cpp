@@ -8,7 +8,7 @@ Dlg_WriteDi::Dlg_WriteDi(QWidget *parent) :
     ui(new Ui::Dlg_WriteDi)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     QObject::connect(ui->chBox_1, &QCheckBox::clicked,this,&Dlg_WriteDi::checkbox_change);
     QObject::connect(ui->chBox_2, &QCheckBox::clicked,this,&Dlg_WriteDi::checkbox_change);

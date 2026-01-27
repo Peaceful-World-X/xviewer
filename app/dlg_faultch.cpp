@@ -10,7 +10,7 @@ Dlg_Faultch::Dlg_Faultch(QWidget *parent) :
     ui(new Ui::Dlg_Faultch)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     LoadPlotChannel();
     LoadParaL(ui->tView1);
@@ -47,7 +47,7 @@ void Dlg_Faultch::LoadPlotChannel()
     {
         para= nullptr;
          Displaychstr[i] = "";
-        Displaych[i] =  settings.value(QString("CH/Display/n_%1").arg(i),"-1").toInt();            
+        Displaych[i] =  settings.value(QString("CH/Display/n_%1").arg(i),"-1").toInt();
         if(Displaych[i] >= 0 && Displaych[i] <= 56)
             para = GetMap_ConvPara(chstrPara[Displaych[i]] );
         if(para)

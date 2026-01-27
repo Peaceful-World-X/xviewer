@@ -47,7 +47,7 @@ background-color: rgb(237,246,222);
     </font>
    </property>
    <property name="text">
-    <string>@ 2018-2026 xxx科技有限公司</string>
+    <string></string>
    </property>
   </widget>
   <widget class="QLabel" name="label_6">

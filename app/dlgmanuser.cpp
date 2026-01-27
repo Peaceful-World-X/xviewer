@@ -27,7 +27,7 @@ DlgManUser::DlgManUser(QWidget *parent) :
     ui(new Ui::DlgManUser)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     connect(this,&DlgManUser::sin_Operate,g_sysWind,&MainWidget::on_Operate);
 

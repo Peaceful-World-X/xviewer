@@ -8,7 +8,7 @@ ChEventCfg::ChEventCfg(QWidget *parent) :
     ui(new Ui::ChEventCfg)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     LoadPara(ui->tView1);
 

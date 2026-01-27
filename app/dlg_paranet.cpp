@@ -8,14 +8,10 @@ Dlg_ParaNet::Dlg_ParaNet(QWidget *parent) :
     ui(new Ui::Dlg_ParaNet)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
-    icon_root.addPixmap(QPixmap(":/tree/root"), QIcon::Selected);
-    icon_root.addPixmap(QPixmap(":/tree/root"), QIcon::Normal);
-    icon_sub_net.addPixmap(QPixmap(":/tree/sub1"), QIcon::Selected);
-    icon_sub_net.addPixmap(QPixmap(":/tree/sub1"), QIcon::Normal);
-    icon_sub_para.addPixmap(QPixmap(":/tree/select"), QIcon::Selected);
-    icon_sub_para.addPixmap(QPixmap(":/tree/unselect"), QIcon::Normal);
+    icon_root.addPixmap(QPixmap(":/toolWidget/menZhen"), QIcon::Selected);
+    icon_root.addPixmap(QPixmap(":/toolWidget/menZhen"), QIcon::Normal);
 
     InitButtonStyleSheet(ui->pBtn_Add,new QColor(0, 170, 0));
     InitButtonStyleSheet(ui->pBtn_delete,new QColor(0, 170, 0));
@@ -126,7 +122,7 @@ void Dlg_ParaNet::on_pBtn_Modify_clicked()
 void Dlg_ParaNet::on_pBtn_delete_clicked()
 {
     if(!rootParent)
-        return;    
+        return;
     if(!root)
         return;
 

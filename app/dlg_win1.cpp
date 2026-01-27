@@ -9,7 +9,7 @@ Dlg_Win1::Dlg_Win1(QWidget *parent) :
     ui(new Ui::Dlg_Win1)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 }
 
 Dlg_Win1::~Dlg_Win1()

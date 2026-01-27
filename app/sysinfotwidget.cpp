@@ -4,7 +4,7 @@ SysinfotWidget::SysinfotWidget(QWidget *parent)
     : QWidget(parent)
 {
 
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
     main_splitter = new QSplitter();
     main_splitter->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
     main_splitter->setOrientation(Qt::Horizontal);

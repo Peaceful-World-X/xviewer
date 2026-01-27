@@ -6,7 +6,7 @@ DlgFaultMsg::DlgFaultMsg(QString file, QString source, QString code, QString sti
     ui(new Ui::DlgFaultMsg)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     LoadPara(ui->tView1,file,source,code,list);
     ui->label_file->setText(file);

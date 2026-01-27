@@ -33,7 +33,7 @@ FloatingWin::FloatingWin(FloatingWin::FloatingFeature D, QWidget *parent, Qt::Wi
       m_feature(D)
 {
     //ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
     setWindowFlags(Qt::WindowStaysOnTopHint | Qt::Tool | Qt::FramelessWindowHint);
 
     setMouseTracking(true);

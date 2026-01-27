@@ -20,7 +20,7 @@ WavePlot::WavePlot(QWidget *parent) :
     ui(new Ui::WavePlot)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     setFocusPolicy(Qt::StrongFocus);
     installEventFilter(this);
@@ -126,20 +126,6 @@ void WavePlot::InitIcon()
     QIcon icon_left;
     QIcon icon_right;
      */
-    icon_start.addPixmap(QPixmap(":/img/start"));
-    icon_stop.addPixmap(QPixmap(":/img/pause"));
-    icon_add.addPixmap(QPixmap(":/img/add"));
-    icon_sub.addPixmap(QPixmap(":/img/sub3"));
-    icon_left.addPixmap(QPixmap(":/img/left"));
-    icon_right.addPixmap(QPixmap(":/img/right"));
-    icon_record.addPixmap(QPixmap(":/img/record"));
-    ui->pBtn_run->setIcon(icon_start);
-    ui->pBtn_stop->setIcon(icon_stop);
-    ui->pBtn_Zoom_min->setIcon(icon_add);
-    ui->pBtn_Zoom_Large->setIcon(icon_sub);
-    ui->pBtn_Zoom_left->setIcon(icon_left);
-    ui->pBtn_Zoom_right->setIcon(icon_right);
-    ui->pBtn_lubo->setIcon(icon_record);
 
     ui->pBtn_run->setText("");
     ui->pBtn_stop->setText("");
@@ -672,7 +658,7 @@ void WavePlot::SetAixY()
 }
 
 void WavePlot::on_pBtn_SetAix_clicked()
-{   
+{
     SetAixY();
 
     SaveColorCfg();
@@ -743,7 +729,7 @@ void WavePlot::Trace_line(QMouseEvent *e,int x_pos,int y_pos,QCustomPlot *plot)
 
     int ntrace=0;
     if(m_istrace[ntrace])
-    {        
+    {
         if(m_istracemove[ntrace])
         {
             m_xnTracer[ntrace]->updatePosition(x_val, y_val,0,0,false,xlower,xupper,1000.0f);
@@ -1393,7 +1379,7 @@ void WavePlot::on_pBtn_stop_clicked()
      ui->pBtn_run->setText("");
     InitButtonStyleSheet(ui->pBtn_run,nullptr);
     InitButtonStyleSheet(ui->pBtn_lubo,nullptr);
-    ui->pBtn_run->setEnabled(true);    
+    ui->pBtn_run->setEnabled(true);
 
 }
 
@@ -1668,7 +1654,7 @@ void WavePlot::contextMenuRequest(QPoint pos)
         menu->addAction("绝对坐标", this, SLOT(AixType2()));
         menu->addSeparator();
         menu->addAction("复位坐标", this, SLOT(Trace_ResetZoom()));
-        menu->setStyleSheet(str);        
+        menu->setStyleSheet(str);
 
     }
 
@@ -1797,7 +1783,7 @@ void WavePlot::AutoRecording()
                                   tm.time().minute(),
                                   tm.time().second());
     m_nSaveCnt = 0;
-    m_bAutoRecording = true;    
+    m_bAutoRecording = true;
     ui->pBtn_lubo->setText("停止录波");
     m_luboTime1 = QDateTime::currentDateTime();
     m_luboTime2 = m_luboTime1;
@@ -1984,7 +1970,7 @@ void WavePlot::Init_XAix()
     aix->xTitle = "50ms/div";
     m_aix.push_back(aix);
 
-    aix = new PLOTX();    
+    aix = new PLOTX();
 #if PLOT_WAVE_01
     aix->span = 100;
     aix->div  = 100;
@@ -1996,7 +1982,7 @@ void WavePlot::Init_XAix()
     aix->xTitle = "100ms/div";
     m_aix.push_back(aix);
 
-    aix = new PLOTX();    
+    aix = new PLOTX();
 #if PLOT_WAVE_01
     aix->span = 200;
     aix->div  = 200;
@@ -2032,7 +2018,7 @@ void WavePlot::Init_XAix()
     aix->xTitle = "1s/div";
     m_aix.push_back(aix);
 
-    aix = new PLOTX();    
+    aix = new PLOTX();
 #if PLOT_WAVE_01
     aix->span = 2000;
     aix->div = 2000;
@@ -2044,7 +2030,7 @@ void WavePlot::Init_XAix()
     aix->xTitle = "2s/div";
     m_aix.push_back(aix);
 
-    aix = new PLOTX();    
+    aix = new PLOTX();
 #if PLOT_WAVE_01
     aix->span = 5000;
     aix->div  = 5000;

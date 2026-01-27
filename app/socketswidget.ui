@@ -6,7 +6,7 @@
    <rect>
     <x>0</x>
     <y>0</y>
-    <width>1320</width>
+    <width>1324</width>
     <height>699</height>
    </rect>
   </property>
@@ -30,6 +30,11 @@
        <width>300</width>
        <height>16777215</height>
       </size>
+     </property>
+     <property name="font">
+      <font>
+       <pointsize>7</pointsize>
+      </font>
      </property>
     </widget>
    </item>

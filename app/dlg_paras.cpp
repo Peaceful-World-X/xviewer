@@ -21,7 +21,7 @@ Dlg_paras::Dlg_paras(QWidget *parent) :
     ui(new Ui::Dlg_paras)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
 
     p_group_a = new QButtonGroup(this);
     p_group_b = new QButtonGroup(this);

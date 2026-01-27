@@ -8,7 +8,7 @@ SysEvent::SysEvent(QWidget *parent) :
     ui(new Ui::SysEvent)
 {
     ui->setupUi(this);
-    this->setWindowIcon(QIcon(":/img/Ltd1"));
+    this->setWindowIcon(QIcon(":/img/app"));
     initview1();
     initview2();
 

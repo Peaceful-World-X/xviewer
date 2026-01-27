@@ -1,5 +1,17 @@
 #include "util.h"
 
+namespace {
+constexpr char kColorPrimary[] = "#00A676";
+constexpr char kColorPrimaryHover[] = "#14B78A";
+constexpr char kColorPrimaryPressed[] = "#00805E";
+constexpr char kColorBackground[] = "#F5F8F7";
+constexpr char kColorBackgroundAlt[] = "#E8F3EF";
+constexpr char kColorSurface[] = "#FFFFFF";
+constexpr char kColorSurfaceAlt[] = "#FDFDFD";
+constexpr char kColorStroke[] = "#C6DAD2";
+constexpr char kColorDanger[] = "#E54848";
+}  // namespace
+
 bool Util::writeInit(QString path, QString user_key, QString user_value)
 {
     if(path.isEmpty() || user_key.isEmpty())
@@ -60,4 +72,28 @@ QString Util::getSkinName()
     bool is_read = Util::readInit(QString("./user.ini"), QString("skin"), skin_name);
 
     return skin_name;
+}
+
+ThemePalette Util::theme()
+{
+    static const ThemePalette theme_palette{
+        QColor(kColorBackground),
+        QColor(kColorBackgroundAlt),
+        QColor(kColorSurface),
+        QColor(kColorSurfaceAlt),
+        QColor(kColorStroke),
+        QColor(kColorPrimary),
+        QColor(kColorPrimaryHover),
+        QColor(kColorPrimaryPressed),
+        QColor(kColorDanger)};
+    return theme_palette;
+}
+
+QBrush Util::createBackgroundBrush(const QRect &rect)
+{
+    const ThemePalette palette = theme();
+    QLinearGradient gradient(rect.topLeft(), rect.bottomRight());
+    gradient.setColorAt(0.0, palette.background);
+    gradient.setColorAt(1.0, palette.background_alt);
+    return QBrush(gradient);
 }
