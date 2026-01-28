@@ -916,8 +916,10 @@ void LoadConvx2(SYS_CONVX *convx)
 {
     convx->ConvX.clear();
 
-    // 尝试从CSV文件加载
-    QString csvFilePath = GetAppPath() + "/参数列表.CSV";
+    // 尝试从CSV文件加载（优先使用 Data 目录）
+    QString csvFilePath = GetAppPath() + g_sDIR_Data + "/" + g_sDIR_2 + "/参数列表.CSV";
+    if (!QFile::exists(csvFilePath))
+        csvFilePath = GetAppPath() + "/参数列表.CSV";
     QFile csvFile(csvFilePath);
     bool csvLoadSuccess = false;
 
